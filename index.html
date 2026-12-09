@@ -2,7 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070d0a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Castillo de retratos rotos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,50 +13,63 @@
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-<header>
-  <h1>Castillo de retratos rotos</h1>
-  <p>Ayuda a Robyn a encontrar las 12 piezas perdidas en la oscuridad.</p>
-</header>
+<main class="game">
+  <!-- La pantalla del juego ocupa toda la ventana -->
+  <canvas id="game" width="384" height="216" aria-label="Pantalla del juego"></canvas>
 
-<div class="housing">
+  <!-- Barra de arriba: vidas, piezas y botones -->
   <div class="hud">
-    <div class="hearts" id="hearts" aria-label="Vidas"></div>
-    <div class="count"><span id="countTxt">Piezas 0/12</span><div class="mini" id="mini"></div></div>
-    <span class="sp"></span>
-    <button class="btn ghost charge" id="flashHud" title="Destello de estrella (Espacio)">✦ Destello <i><b id="chg"></b></i></button>
-    <button class="btn ghost" id="seeBtn" hidden>Ver imagen</button>
-    <button class="btn ghost" id="muteBtn" aria-pressed="false">Música: sí</button>
-  </div>
-  <div class="screen">
-    <canvas id="game" width="384" height="216" aria-label="Pantalla del juego"></canvas>
-      <div class="pad" id="pad" aria-label="Controles táctiles">
-        <button class="u" data-k="up" aria-label="Arriba">▲</button>
-        <button class="l" data-k="left" aria-label="Izquierda">◀</button>
-        <button class="r" data-k="right" aria-label="Derecha">▶</button>
-        <button class="d" data-k="down" aria-label="Abajo">▼</button>
-        <button class="f" id="flashBtn" aria-label="Destello de estrella">✦</button>
-      </div>
-    <div id="toast" role="status"></div>
-    <div class="ov" id="intro">
-      <div>
-        <h2>Castillo de retratos rotos</h2>
-        <p>Una imagen se rompió en pedazos y sus piezas quedaron escondidas en el castillo. Lleva tu linterna, esquiva a las sombras y arma la imagen en el altar del centro para ayudar al príncipe Robyn a descubrir el mensaje oculto de la princesa Rosalina.</p>
-        <p>Si una sombra se acerca, usa el <b>destello de estrella</b> (tecla <kbd>Espacio</kbd> o el botón ✦): la congela unos segundos y luego huye. Tarda un poco en recargarse.</p>
-        <div class="row"><button class="btn" id="startBtn">Entrar</button></div>
-      </div>
+    <div class="stats">
+      <div class="hearts" id="hearts" aria-label="Vidas"></div>
+      <div class="count"><span id="countTxt">0/12</span><div class="mini" id="mini"></div></div>
     </div>
-    <div class="ov" id="final" hidden>
-      <div>
-        <h2>¡La imagen está completa!</h2>
-        <a id="finalLink" target="_blank" rel="noopener"><img id="finalImg" alt="Imagen completa del rompecabezas"></a>
-        <p>Toca la imagen para seguir.</p>
-        <div class="row"><button class="btn ghost" id="closeFinal">Seguir explorando</button></div>
-      </div>
+    <div class="tools">
+      <button class="chip charge" id="flashHud" title="Destello de estrella (Espacio)">✦ <i><b id="chg"></b></i></button>
+      <button class="chip" id="seeBtn" hidden>Ver imagen</button>
+      <button class="chip" id="muteBtn" aria-pressed="false">♪ sí</button>
+      <button class="chip" id="fsBtn" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
     </div>
   </div>
-</div>
 
-<p class="help"><b>Cómo jugar:</b> muévete con <kbd>flechas</kbd> o <kbd>WASD</kbd> (en el celular, con los botones). Las piezas brillan de vez en cuando en la oscuridad. Con <kbd>Espacio</kbd> (o el botón ✦) lanzas un <b>destello de estrella</b> que congela a las sombras cercanas unos segundos; luego se recarga. Las sombras tampoco soportan el fuego de los braseros.</p>
+  <!-- Controles táctiles (solo en celular): flechas a la izquierda, destello a la derecha -->
+  <div class="pad" id="pad" aria-label="Controles táctiles">
+    <div class="dpad">
+      <button class="u" data-k="up" aria-label="Arriba">▲</button>
+      <button class="l" data-k="left" aria-label="Izquierda">◀</button>
+      <button class="r" data-k="right" aria-label="Derecha">▶</button>
+      <button class="d" data-k="down" aria-label="Abajo">▼</button>
+    </div>
+    <button class="f" id="flashBtn" aria-label="Destello de estrella"><span>✦</span></button>
+  </div>
+
+  <div id="toast" role="status"></div>
+
+  <!-- Pantalla de inicio -->
+  <div class="ov" id="intro">
+    <div class="card">
+      <h1>Castillo de retratos rotos</h1>
+      <p class="sub">Ayuda a Robyn a encontrar las 12 piezas perdidas en la oscuridad.</p>
+      <p>Una imagen se rompió en pedazos y sus piezas quedaron escondidas en el castillo. Lleva tu linterna, esquiva a las sombras y arma la imagen en el altar del centro para ayudar al príncipe Robyn a descubrir el mensaje oculto de la princesa Rosalina.</p>
+      <ul class="how">
+        <li><b>Moverse:</b> <span class="kb"><kbd>flechas</kbd> o <kbd>WASD</kbd></span><span class="tc">flechas de la izquierda</span></li>
+        <li><b>Destello de estrella:</b> <span class="kb"><kbd>Espacio</kbd></span><span class="tc">botón ✦ de la derecha</span>. Congela a las sombras cercanas unos segundos.</li>
+        <li><b>Pista:</b> las piezas brillan de vez en cuando, y las sombras no se acercan al fuego.</li>
+      </ul>
+      <p class="rot">Gira tu celular para jugar en horizontal.</p>
+      <button class="btn" id="startBtn">Entrar</button>
+    </div>
+  </div>
+
+  <!-- Pantalla final -->
+  <div class="ov" id="final" hidden>
+    <div class="card">
+      <h2>¡La imagen está completa!</h2>
+      <a id="finalLink" target="_blank" rel="noopener"><img id="finalImg" alt="Imagen completa del rompecabezas"></a>
+      <p>Toca la imagen para seguir.</p>
+      <button class="btn ghost" id="closeFinal">Seguir explorando</button>
+    </div>
+  </div>
+</main>
 
 <script src="juego.js"></script>
 </body>

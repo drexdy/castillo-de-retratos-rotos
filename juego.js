@@ -213,7 +213,7 @@ const HEART='<svg viewBox="0 0 7 6" shape-rendering="crispEdges"%C><path d="M1 0
 $('mini').style.gridTemplateColumns=`repeat(${CONFIG.COLUMNAS},10px)`;
 function hud(){
   $('hearts').innerHTML=Array.from({length:CONFIG.VIDAS},(_,i)=>HEART.replace('%C',i<P.hp?'':' class="off"')).join('');
-  $('countTxt').textContent=`Piezas ${found}/${N}`;
+  $('countTxt').textContent=`${found}/${N}`;
   $('mini').innerHTML=placed.map(v=>`<i class="${v?'on':''}"></i>`).join('');
 }
 let toastT;function toast(msg,ms=1800){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms)}
@@ -261,7 +261,7 @@ function sfx(kind){if(!A.ctx)return;const t=A.ctx.currentTime;
   if(kind=='done')[69,72,76,81,84,88].forEach((n,i)=>bell(t+i*.12,n,.15,2.5));
   if(kind=='hurt'){const o=A.ctx.createOscillator(),g=A.ctx.createGain();o.type='square';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.3);
     g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g);g.connect(A.master);o.start(t);o.stop(t+.4)}}
-function applyMute(){$('muteBtn').textContent='Música: '+(A.muted?'no':'sí');$('muteBtn').setAttribute('aria-pressed',A.muted);
+function applyMute(){$('muteBtn').textContent='♪ '+(A.muted?'no':'sí');$('muteBtn').setAttribute('aria-label','Música '+(A.muted?'apagada':'encendida'));$('muteBtn').setAttribute('aria-pressed',A.muted);
   if(A.master)A.master.gain.setTargetAtTime(A.muted?0:.7,A.ctx.currentTime,.05)}
 $('muteBtn').onclick=()=>{A.muted=!A.muted;try{localStorage.setItem('cripta-mute',A.muted?'1':'0')}catch(e){}startAudio();applyMute()};
 
@@ -274,14 +274,21 @@ addEventListener('keydown',e=>{const k=KEYS[e.code];if(k&&state!='intro'){K[k]=t
   if(state=='intro'&&(e.code=='Enter'||e.code=='Space')&&document.activeElement==document.body){e.preventDefault();begin()}});
 addEventListener('keyup',e=>{const k=KEYS[e.code];if(k)K[k]=false});
 addEventListener('blur',()=>{for(const k in K)K[k]=false});
-$('flashBtn').addEventListener('pointerdown',e=>{e.preventDefault();flash()});
+$('flashBtn').addEventListener('pointerdown',e=>{e.preventDefault();$('flashBtn').classList.add('on');flash()});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('flashBtn').addEventListener(ev,()=>$('flashBtn').classList.remove('on')));
+// pantalla completa (en celular también intenta girar a horizontal)
+function goFull(){const d=document.documentElement,req=d.requestFullscreen||d.webkitRequestFullscreen;
+  try{const r=req&&req.call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}}
+$('fsBtn').onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else goFull()};
+if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('fsBtn').hidden=true;
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.game'))e.preventDefault()});
 $('flashHud').onclick=()=>flash();
 document.querySelectorAll('.pad button[data-k]').forEach(b=>{const k=b.dataset.k;
   const on=e=>{e.preventDefault();K[k]=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}};
   const off=()=>{K[k]=false;b.classList.remove('on')};
   b.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,off));
   b.addEventListener('contextmenu',e=>e.preventDefault())});
-function begin(){startAudio();$('intro').hidden=true;state='play';cv.focus?.()}
+function begin(){startAudio();if(matchMedia('(pointer:coarse)').matches)goFull();$('intro').hidden=true;state='play';cv.focus?.()}
 $('startBtn').onclick=begin;
 $('closeFinal').onclick=()=>{$('final').hidden=true};
 $('seeBtn').onclick=()=>{$('final').hidden=false};
@@ -296,7 +303,7 @@ function flash(){
   if(n)toast(n==1?'¡Sombra congelada!':`¡${n} sombras congeladas!`,1200);
 }
 function meter(){const pct=Math.round(100*(1-Math.max(0,cd)/CONFIG.RECARGA_DESTELLO));if(pct==lastPct)return;lastPct=pct;
-  $('chg').style.width=pct+'%';$('flashHud').classList.toggle('wait',pct<100);$('flashBtn').classList.toggle('wait',pct<100)}
+  $('chg').style.width=pct+'%';$('flashBtn').style.setProperty('--p',pct+'%');$('flashHud').classList.toggle('wait',pct<100);$('flashBtn').classList.toggle('wait',pct<100)}
 function hurt(e){
   P.hp--;P.inv=1.6;sfx('hurt');
   const a=Math.atan2(P.y-e.y,P.x-e.x);for(let i=0;i<4;i++)moveBody(P,Math.cos(a)*4,Math.sin(a)*4,4,4);
@@ -337,8 +344,13 @@ const slotRect=s=>{const c=s%CONFIG.COLUMNAS,r=Math.floor(s/CONFIG.COLUMNAS),w=F
 // ---------- dibujo ----------
 const dkC=document.createElement('canvas');const dk=dkC.getContext('2d');
 // en celular la cámara se acerca para que el personaje se vea más grande
-function setView(){const n=innerWidth<600;VW=n?224:384;VH=n?168:216;if(cv.width!=VW){cv.width=VW;cv.height=VH;cv.style.aspectRatio=VW+'/'+VH;ctx.imageSmoothingEnabled=false}dkC.width=VW/2;dkC.height=VH/2}
-setView();addEventListener('resize',setView);
+// La pantalla del juego se adapta a la ventana: el lado más corto siempre muestra ~170 píxeles del mapa
+// en celular (~230 en computadora). Sube ZOOM_CEL o ZOOM_PC para ver más mapa (todo más pequeño).
+const ZOOM_CEL=170, ZOOM_PC=230;
+function setView(){const w=innerWidth,h=innerHeight,touch=matchMedia('(pointer:coarse)').matches,sc=Math.min(w,h)/(touch?ZOOM_CEL:ZOOM_PC);
+  VW=Math.min(MW*T,Math.ceil(w/sc));VH=Math.min(MH*T,Math.ceil(h/sc));
+  if(cv.width!=VW||cv.height!=VH){cv.width=VW;cv.height=VH;ctx.imageSmoothingEnabled=false;dkC.width=Math.ceil(VW/2);dkC.height=Math.ceil(VH/2)}}
+setView();addEventListener('resize',setView);addEventListener('orientationchange',()=>setTimeout(setView,200));
 function hole(x,y,r,a){const g=dk.createRadialGradient(x/2,y/2,0,x/2,y/2,r/2);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(.55,`rgba(0,0,0,${a*.85})`);g.addColorStop(1,'rgba(0,0,0,0)');dk.fillStyle=g;dk.beginPath();dk.arc(x/2,y/2,r/2,0,7);dk.fill()}
 function tint(x,y,r,col){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
 function drawFrame(){

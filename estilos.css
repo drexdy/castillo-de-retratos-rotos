@@ -1,8 +1,4 @@
-/* VOICE: una canción de cuna tétrica; tierna pero inquietante.
-   IDEA: una vieja consola dentro de una cripta: el juego vive en un marco de piedra.
-   PICTURE: el propio juego, una mazmorra a oscuras iluminada solo por la linterna y braseros.
-   COLOUR and TYPE: negro musgo, rosa brasa #ff5c8a, verde linterna #7dffb5; Silkscreen + Pixelify Sans.
-   LAYOUT: título pequeño, la pantalla de juego ocupa casi todo, controles debajo. */
+/* Cripta de Estrellas: estilos de la página */
 :root{color-scheme:dark;--bg:#070d0a;--ink:#f3e6ee;--rose:#ff5c8a;--pink:#ffd1df;--mint:#7dffb5;--stone:#1c2a24;--dim:#a9c2b6}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -31,13 +27,15 @@ canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;imag
 @keyframes glow{to{box-shadow:0 0 50px var(--rose),0 0 12px var(--mint)}}
 #toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);font:400 14px Silkscreen,monospace;background:rgba(6,12,9,.85);color:var(--pink);padding:6px 12px;border:2px solid #2f4a3d;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
-.pad{display:none;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(3,60px);gap:6px;justify-content:center;padding:14px 0 4px;touch-action:none;user-select:none;-webkit-user-select:none}
-.pad button{font:400 22px Silkscreen,monospace;background:#1c2a24;color:var(--pink);border:2px solid #2f4a3d;border-radius:8px;touch-action:none}
-.pad button:active,.pad button.on{background:var(--rose);color:#1a0b12}
-.pad .f{grid-area:2/2;background:#2a1220;border-color:var(--rose);font-size:26px}.pad .f.wait{opacity:.45}
+/* Controles táctiles encima del juego: flechas a la izquierda, destello a la derecha */
+.pad{display:none;position:absolute;inset:0;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button{position:absolute;pointer-events:auto;width:48px;height:48px;font:400 18px Silkscreen,monospace;background:rgba(28,42,36,.45);color:var(--pink);border:2px solid rgba(125,255,181,.35);border-radius:8px;touch-action:none}
+.pad button:active,.pad button.on{background:rgba(255,92,138,.7);color:#1a0b12}
+.pad .u{left:62px;bottom:114px}.pad .l{left:10px;bottom:62px}.pad .r{left:114px;bottom:62px}.pad .d{left:62px;bottom:10px}
+.pad .f{left:auto;right:14px;bottom:24px;width:68px;height:68px;border-radius:50%;font-size:28px;background:rgba(42,18,32,.55);border-color:var(--rose)}.pad .f.wait{opacity:.4}
+@media (hover:none),(pointer:coarse){.pad{display:block}}
+@media (pointer:coarse) and (orientation:landscape){header,.help,#flashHud{display:none}.hud{padding:0 4px 6px}.housing{max-width:calc((100svh - 84px)*16/9)}}
 .charge{display:flex;align-items:center;gap:8px}.charge i{display:block;width:56px;height:10px;background:#22302a;border:1px solid #2f4a3d}.charge b{display:block;height:100%;width:100%;background:var(--rose);box-shadow:0 0 6px var(--rose)}.charge.wait b{background:var(--mint);box-shadow:none}
-.pad .u{grid-area:1/2}.pad .l{grid-area:2/1}.pad .r{grid-area:2/3}.pad .d{grid-area:3/2}
-@media (hover:none),(pointer:coarse){.pad{display:grid}}
 .help{max-width:1100px;margin:0 auto;padding:14px max(4vw,14px) 32px;color:var(--dim);font-size:16px}
 .help b{color:var(--pink);font-weight:600}
 kbd{font:14px Silkscreen,monospace;background:#1c2a24;color:var(--pink);padding:1px 6px;border-radius:3px}

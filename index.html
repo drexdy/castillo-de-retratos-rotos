@@ -26,6 +26,13 @@
   </div>
   <div class="screen">
     <canvas id="game" width="384" height="216" aria-label="Pantalla del juego"></canvas>
+      <div class="pad" id="pad" aria-label="Controles táctiles">
+        <button class="u" data-k="up" aria-label="Arriba">▲</button>
+        <button class="l" data-k="left" aria-label="Izquierda">◀</button>
+        <button class="r" data-k="right" aria-label="Derecha">▶</button>
+        <button class="d" data-k="down" aria-label="Abajo">▼</button>
+        <button class="f" id="flashBtn" aria-label="Destello de estrella">✦</button>
+      </div>
     <div id="toast" role="status"></div>
     <div class="ov" id="intro">
       <div>
@@ -43,13 +50,6 @@
         <div class="row"><button class="btn ghost" id="closeFinal">Seguir explorando</button></div>
       </div>
     </div>
-  </div>
-  <div class="pad" id="pad" aria-label="Controles táctiles">
-    <button class="u" data-k="up" aria-label="Arriba">▲</button>
-    <button class="l" data-k="left" aria-label="Izquierda">◀</button>
-    <button class="r" data-k="right" aria-label="Derecha">▶</button>
-    <button class="d" data-k="down" aria-label="Abajo">▼</button>
-    <button class="f" id="flashBtn" aria-label="Destello de estrella">✦</button>
   </div>
 </div>
 
